@@ -12,3 +12,19 @@ Autoavaliação interativa e gamificada das assistentes (baseada no [feedback-in
 - O progresso fica salvo no navegador: se fechar a página no meio, é só entrar de novo com o mesmo e-mail.
 
 Para testar, use o e-mail `teste@maristabrasil.org`. Para alterar assistentes, datas ou horários, edite `TEACHERS`; perguntas em `SECTIONS`; local em `LOCAL`.
+
+## Painel da coordenação
+
+`painel.html` mostra, protegido por senha, as respostas que chegam ao Supabase (mesmo projeto do feedback-integral):
+
+- quem respondeu e quem está pendente, a média de pontos e o próximo feedback;
+- quantas pessoas caíram em cada material (faixas de `RANGES`);
+- a média por afirmação e por eixo;
+- o quadro **Compromissos** (quantas marcaram cada opção e os textos de "Outro");
+- as respostas individuais, a exportação em CSV e a impressão da folha de cada pessoa (ou de todas).
+
+O e-mail `teste@maristabrasil.org` aparece com o selo "teste" e não entra nas contagens.
+
+**Como funciona:** ao terminar, o `index.html` envia o resultado com `feedback_assistentes_enviar` (se falhar, tenta de novo, quando a conexão voltar e no próximo login). O painel chama `feedback_assistentes_painel(p_senha)`. A tabela `feedback_assistentes_respostas` tem RLS ligada e não pode ser lida diretamente; só as duas funções ficam expostas. Os dados compartilhados (assistentes, perguntas, faixas e a função `rpc()`) ficam em `dados.js`.
+
+**Instalação:** rode `supabase/feedback_assistentes.sql` no SQL Editor do Supabase, trocando `__SENHA_DO_PAINEL__` pela senha (ela fica só no banco), (a chave publicável do projeto já está em `SUPABASE_KEY`, no `dados.js`). Para trocar a senha depois, rode de novo só a função `feedback_assistentes_painel`.
