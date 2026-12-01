@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel da Coordenação</title>
+<meta name="description" content="Painel da coordenação: respostas da autoavaliação das assistentes.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#fffaf0; --ink:#2b2a33; --muted:#6b6874; --card:#ffffff; --border:#e8e1d3; --track:#f1ece2;
+  --yellow:#ffc93c; --red:#e5484d; --blue:#4d96ff; --green:#3bb273; --purple:#9b5de5; --orange:#ff9f43;
+  --shadow:0 6px 0 rgba(43,42,51,.10);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --paper:#1d1c24; --ink:#f3f1ea; --muted:#b2aebd; --card:#272631; --border:#3a3846; --track:#33313e; --shadow:0 6px 0 rgba(0,0,0,.35); }
+}
+:root[data-theme="dark"]{ --paper:#1d1c24; --ink:#f3f1ea; --muted:#b2aebd; --card:#272631; --border:#3a3846; --track:#33313e; --shadow:0 6px 0 rgba(0,0,0,.35); }
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Nunito,system-ui,sans-serif; color:var(--ink); background:var(--paper); line-height:1.5; min-height:100vh}
+h1,h2,h3,.fred{font-family:Fredoka,Nunito,sans-serif; line-height:1.15}
+h2{font-size:1.25rem; margin:0 0 14px}
+.wrap{max-width:1080px; margin:0 auto; padding:24px 16px 64px}
+.card{background:var(--card); border:2px solid var(--border); border-radius:20px; padding:22px; box-shadow:var(--shadow); min-width:0}
+.hidden{display:none !important}
+.muted{color:var(--muted)}
+.btn{font:700 .95rem Nunito,sans-serif; border:0; border-radius:12px; padding:11px 18px; cursor:pointer; background:var(--blue); color:#fff; box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.btn:active{transform:translateY(2px); box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.btn:disabled{opacity:.5; cursor:wait}
+.btn.ghost{background:transparent; color:var(--ink); border:2px solid var(--border); box-shadow:none}
+.btn.sm{padding:6px 12px; font-size:.85rem}
+input[type=password]{width:100%; font:600 1rem Nunito,sans-serif; padding:13px 15px; border-radius:12px; border:2px solid var(--border); background:var(--paper); color:var(--ink); outline:none}
+input:focus{border-color:var(--blue)}
+.err{color:var(--red); font-weight:700; min-height:1.5em; margin-top:8px}
+
+/* Login */
+#login-box{max-width:420px; margin:10vh auto 0}
+
+/* Topo */
+.top{display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-bottom:18px}
+.top h1{margin:0; font-size:1.8rem; flex:1 1 auto}
+.top .actions{display:flex; flex-wrap:wrap; gap:8px}
+.updated{width:100%; margin:-8px 0 0; font-size:.85rem}
+
+/* KPIs */
+.kpis{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin-bottom:14px}
+.kpi .lbl{font-weight:800; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; color:var(--muted)}
+.kpi .val{font-family:Fredoka; font-weight:700; font-size:2.2rem; margin:2px 0 0}
+.kpi .sub{font-size:.9rem; color:var(--muted)}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px}
+
+/* Barras */
+.bars{display:grid; gap:10px}
+.bar{display:grid; grid-template-columns:150px 1fr 56px; gap:10px; align-items:center}
+.bar .nm{font-weight:700; display:flex; align-items:center; gap:8px; min-width:0}
+.bar .nm svg{width:26px; height:26px; flex:none}
+.bar .nm span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.track{height:14px; background:var(--track); border-radius:999px; overflow:hidden}
+.track i{display:block; height:100%; border-radius:999px; background:var(--c,var(--blue))}
+.bar .n{font-weight:800; text-align:right; font-variant-numeric:tabular-nums}
+#commits .bar{grid-template-columns:minmax(0,1.4fr) 1fr 40px}
+#commits .nm span{white-space:normal}
+.range{font-size:.8rem; color:var(--muted); font-weight:600}
+
+/* Pessoas */
+.people{list-style:none; margin:0; padding:0; display:grid; gap:8px}
+.people li{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+.pill{display:inline-block; font-weight:800; font-size:.75rem; padding:2px 10px; border-radius:999px; background:var(--track); color:var(--ink); white-space:nowrap}
+.pill.ok{background:color-mix(in srgb,var(--green) 22%,var(--card))}
+.pill.wait{background:color-mix(in srgb,var(--orange) 25%,var(--card))}
+.pill.test{background:color-mix(in srgb,var(--purple) 25%,var(--card))}
+
+/* Afirmações */
+.axis{margin:16px 0 6px; display:flex; justify-content:space-between; gap:10px; font-weight:800}
+.axis:first-child{margin-top:0}
+.qrow{display:grid; grid-template-columns:28px 1fr 160px 40px; gap:10px; align-items:center; padding:6px 0; border-top:1px solid var(--border); font-size:.93rem}
+.qrow .k{font-weight:800; color:var(--muted)}
+.qrow .v{font-weight:800; text-align:right; font-variant-numeric:tabular-nums}
+
+/* Respostas individuais */
+table.resp{width:100%; border-collapse:collapse; font-size:.93rem}
+table.resp th{text-align:left; font-size:.75rem; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); padding:6px 8px; border-bottom:2px solid var(--border)}
+table.resp td{padding:9px 8px; border-bottom:1px solid var(--border); vertical-align:top}
+table.resp td.num{font-variant-numeric:tabular-nums; font-weight:800}
+.scroll{overflow-x:auto}
+.detail{background:var(--paper); border-radius:12px; padding:12px 14px}
+.detail table{width:100%; border-collapse:collapse; font-size:.88rem}
+.detail td{padding:4px 6px; border-top:1px solid var(--border); vertical-align:top}
+.detail td:last-child{text-align:right; white-space:nowrap; font-weight:700}
+.detail h4{margin:10px 0 4px; font-size:.8rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted)}
+.empty{color:var(--muted); font-style:italic}
+
+/* Folhas de impressão */
+#sheets{display:none}
+.sheet h2{margin:0 0 4px; font-size:15pt}
+.sheet .meta{margin:0 0 10px; font-size:10.5pt}
+.sheet table{width:100%; border-collapse:collapse; font-size:9.5pt}
+.sheet td{border-top:1px solid #999; padding:3px 4px; vertical-align:top}
+.sheet td:first-child{width:22px; font-weight:700}
+.sheet td:last-child{text-align:right; white-space:nowrap}
+.sheet h4{margin:8px 0 2px; font-size:9.5pt; text-transform:uppercase}
+.sheet ul{margin:2px 0 0; padding-left:18px; font-size:10pt}
+.sheet .box{display:grid; grid-template-columns:auto 1fr; gap:2px 12px; border:1px solid #000; padding:8px 10px; margin:8px 0; font-size:10.5pt}
+
+@media (max-width:760px){
+  .grid2{grid-template-columns:1fr}
+  .bar{grid-template-columns:110px 1fr 44px}
+  .qrow{grid-template-columns:24px 1fr 46px}
+  .qrow .track{grid-column:2 / 4; grid-row:2}
+  table.resp .hide-sm{display:none}
+}
+@media print{
+  @page{size:A4; margin:14mm}
+  body{background:#fff; color:#000}
+  .wrap{display:none}
+  #sheets{display:block}
+  .sheet{break-after:page}
+  .sheet:last-child{break-after:auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- LOGIN -->
+  <section id="login-box" class="card">
+    <h1 style="margin:0 0 4px;font-size:1.7rem">Painel da coordenação</h1>
+    <p class="muted" style="margin:0 0 16px">Estojo de Talentos · Feedback Assistentes</p>
+    <form id="login">
+      <label for="pw" style="display:block;font-weight:800;margin-bottom:8px">Senha</label>
+      <input id="pw" type="password" autocomplete="current-password" required>
+      <div class="err" id="login-err" role="alert"></div>
+      <button class="btn" type="submit" id="login-btn">Entrar</button>
+    </form>
+  </section>
+
+  <!-- PAINEL -->
+  <section id="dash" class="hidden">
+    <div class="top">
+      <h1>Painel da coordenação</h1>
+      <div class="actions">
+        <button class="btn ghost sm" id="btn-refresh">↻ Atualizar</button>
+        <button class="btn ghost sm" id="btn-csv">⬇️ Exportar CSV</button>
+        <button class="btn ghost sm" id="btn-print-all">🖨️ Imprimir todas</button>
+        <button class="btn ghost sm" id="btn-logout">Sair</button>
+      </div>
+      <p class="updated muted" id="updated"></p>
+    </div>
+
+    <div class="kpis">
+      <div class="card kpi"><div class="lbl">Responderam</div><div class="val" id="k-done">0</div><div class="sub" id="k-done-sub"></div></div>
+      <div class="card kpi"><div class="lbl">Média de pontos</div><div class="val" id="k-avg">—</div><div class="sub" id="k-avg-sub"></div></div>
+      <div class="card kpi"><div class="lbl">Próximo feedback</div><div class="val" id="k-next" style="font-size:1.3rem;margin-top:8px">—</div><div class="sub" id="k-next-sub"></div></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>Quem respondeu</h2>
+        <ul class="people" id="people"></ul>
+      </div>
+      <div class="card">
+        <h2>Materiais</h2>
+        <div class="bars" id="materials"></div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>Média por afirmação</h2>
+        <p class="muted" style="margin:-8px 0 12px;font-size:.88rem">Escala de 1 (Abaixo do esperado) a 4 (Acima do esperado).</p>
+        <div id="questions"></div>
+      </div>
+      <div class="card">
+        <h2>Compromissos</h2>
+        <p class="muted" style="margin:-8px 0 12px;font-size:.88rem">Quantas pessoas marcaram cada aspecto.</p>
+        <div class="bars" id="commits"></div>
+        <h3 style="font-size:1rem;margin:18px 0 6px">Respostas em "Outro"</h3>
+        <ul id="others" style="margin:0;padding-left:20px"></ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Respostas individuais</h2>
+      <div class="scroll">
+        <table class="resp">
+          <thead><tr><th>Assistente</th><th>Pontos</th><th>Material</th><th class="hide-sm">Enviado em</th><th></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="sheets"></div>
+
+<script src="dados.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const SKEY = "fa-painel";
+const fmt = (n, d = 1) => n == null || isNaN(n) ? "—" : n.toLocaleString("pt-BR", {minimumFractionDigits:d, maximumFractionDigits:d});
+const when = iso => iso ? new Date(iso).toLocaleString("pt-BR", {dateStyle:"short", timeStyle:"short"}) : "—";
+const isTest = email => email === TEST_EMAIL;
+const RCOLORS = {borracha:"#ff8fab", grampeador:"var(--red)", lapisdecor:"var(--orange)", lapiseira:"var(--purple)", tinta:"var(--green)"};
+const rangeByName = name => RANGES.find(r => r.name === name);
+const optLabel = v => (OPTIONS.find(o => o.pts === v) || {}).label || "—";
+const commitsOf = r => [...(r.compromisso || []), ...(r.compromisso_outro ? ["Outro: " + r.compromisso_outro] : [])];
+
+let rows = [];
+
+async function load(pw){
+  const data = await rpc("feedback_assistentes_painel", {p_senha: pw});
+  rows = (data || []).map(r => ({...r, email: String(r.email).toLowerCase()}));
+  render();
+}
+
+$("login").addEventListener("submit", async e => {
+  e.preventDefault();
+  const pw = $("pw").value;
+  $("login-err").textContent = ""; $("login-btn").disabled = true;
+  try{
+    await load(pw);
+    try{ sessionStorage.setItem(SKEY, pw); }catch(_){}
+    showDash();
+  }catch(err){
+    $("login-err").textContent = err.code === "28P01" ? "Senha incorreta." : "Não foi possível carregar: " + err.message;
+  }finally{ $("login-btn").disabled = false; }
+});
+
+function showDash(){ $("login-box").classList.add("hidden"); $("dash").classList.remove("hidden"); }
+function showLogin(){ $("dash").classList.add("hidden"); $("login-box").classList.remove("hidden"); $("pw").value = ""; $("pw").focus(); }
+
+$("btn-logout").onclick = () => { try{ sessionStorage.removeItem(SKEY); }catch(_){} rows = []; showLogin(); };
+$("btn-refresh").onclick = async () => {
+  const b = $("btn-refresh"); b.disabled = true;
+  try{ await load(sessionStorage.getItem(SKEY)); }
+  catch(err){ if(err.code === "28P01") return $("btn-logout").onclick(); alert("Não foi possível atualizar: " + err.message); }
+  finally{ b.disabled = false; }
+};
+
+(async () => {
+  let pw = null; try{ pw = sessionStorage.getItem(SKEY); }catch(_){}
+  if(!pw) return;
+  try{ await load(pw); showDash(); }
+  catch(err){ try{ sessionStorage.removeItem(SKEY); }catch(_){} }
+})();
+
+function render(){
+  const byEmail = new Map(rows.map(r => [r.email, r]));
+  const real = rows.filter(r => !isTest(r.email));
+  const people = TEACHERS.filter(t => !isTest(t.email));
+  const n = real.length;
+
+  $("updated").textContent = "Atualizado em " + new Date().toLocaleString("pt-BR", {dateStyle:"short", timeStyle:"short"});
+
+  // KPIs
+  $("k-done").textContent = `${people.filter(t => byEmail.has(t.email)).length} de ${people.length}`;
+  const pend = people.filter(t => !byEmail.has(t.email)).length;
+  $("k-done-sub").textContent = pend ? `${pend} pendente${pend > 1 ? "s" : ""}` : "Todas responderam 🎉";
+  const avg = n ? real.reduce((a, r) => a + r.total, 0) / n : null;
+  $("k-avg").textContent = fmt(avg);
+  $("k-avg-sub").textContent = avg == null ? "Sem respostas ainda" : `de 72 · faixa ${(RANGES.find(r => avg <= r.max + .5) || RANGES.at(-1)).name}`;
+  // Próximo feedback: TEACHERS segue a ordem da agenda (as datas são texto livre).
+  const nx = people[0];
+  $("k-next").textContent = nx ? `${nx.date} · ${nx.time}` : "—";
+  $("k-next-sub").textContent = nx ? `${titleCase(nx.name)} · ${LOCAL}` : "";
+
+  // Quem respondeu
+  const list = [...TEACHERS.filter(t => !isTest(t.email)), ...TEACHERS.filter(t => isTest(t.email))];
+  $("people").innerHTML = list.map(t => {
+    const r = byEmail.get(t.email);
+    return `<li><b>${esc(titleCase(t.name))}</b>${isTest(t.email) ? ' <span class="pill test">teste</span>' : ""}
+      <span class="pill ${r ? "ok" : "wait"}">${r ? "respondeu" : "pendente"}</span>
+      <span class="muted" style="font-size:.85rem">${r ? when(r.enviado_em) : `feedback: ${esc(t.date)}, ${esc(t.time)}`}</span></li>`;
+  }).join("") + rows.filter(r => !TEACHERS.some(t => t.email === r.email)).map(r =>
+    `<li><b>${esc(r.nome)}</b> <span class="pill">fora da lista</span> <span class="muted" style="font-size:.85rem">${esc(r.email)}</span></li>`).join("");
+
+  // Materiais
+  const max = Math.max(1, ...RANGES.map(m => real.filter(r => r.material === m.name).length));
+  $("materials").innerHTML = RANGES.map(m => {
+    const c = real.filter(r => r.material === m.name).length;
+    return `<div class="bar"><div class="nm">${ICONS[m.key]}<span>${titleCase(m.name)}<br><span class="range">${m.min}–${m.max} pts</span></span></div>
+      <div class="track" title="${c}"><i style="width:${c / max * 100}%;--c:${RCOLORS[m.key]}"></i></div><div class="n">${c}</div></div>`;
+  }).join("");
+
+  // Média por afirmação, agrupada por eixo
+  let k = 0;
+  $("questions").innerHTML = SECTIONS.map(([sec, qs]) => {
+    const idx = qs.map(() => k++);
+    const vals = idx.map(i => n ? real.reduce((a, r) => a + (r.respostas[i] || 0), 0) / n : null);
+    const secAvg = n ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+    return `<div class="axis"><span>${esc(sec)}</span><span>${fmt(secAvg)}</span></div>` + idx.map((i, j) => `
+      <div class="qrow"><span class="k">${i + 1}.</span><span>${esc(qs[j])}</span>
+        <div class="track"><i style="width:${vals[j] == null ? 0 : (vals[j] - 1) / 3 * 100}%;--c:${colorFor(vals[j])}"></i></div>
+        <span class="v">${fmt(vals[j])}</span></div>`).join("");
+  }).join("");
+
+  // Compromissos
+  const opts = [...COMMIT_OPTS, "Outro"];
+  const counts = opts.map(o => real.filter(r => o === "Outro" ? !!r.compromisso_outro : (r.compromisso || []).includes(o)).length);
+  const cmax = Math.max(1, ...counts);
+  $("commits").innerHTML = opts.map((o, i) => `<div class="bar"><div class="nm"><span title="${esc(o)}">${esc(o)}</span></div>
+    <div class="track"><i style="width:${counts[i] / cmax * 100}%;--c:var(--purple)"></i></div><div class="n">${counts[i]}</div></div>`).join("");
+  const others = real.filter(r => r.compromisso_outro);
+  $("others").innerHTML = others.length ? others.map(r => `<li>${esc(r.compromisso_outro)} <span class="muted" style="font-size:.85rem">— ${esc(titleCase(r.nome))}</span></li>`).join("")
+    : `<li class="empty" style="list-style:none;margin-left:-20px">Ninguém escreveu em "Outro".</li>`;
+
+  // Respostas individuais
+  const sorted = [...rows].sort((a, b) => isTest(a.email) - isTest(b.email) || String(a.nome).localeCompare(b.nome, "pt-BR"));
+  $("rows").innerHTML = sorted.length ? sorted.map((r, i) => `
+    <tr><td><b>${esc(titleCase(r.nome))}</b>${isTest(r.email) ? ' <span class="pill test">teste</span>' : ""}<br><span class="muted" style="font-size:.82rem">${esc(r.email)}</span></td>
+      <td class="num">${r.total}</td><td>${esc(titleCase(r.material))}</td><td class="hide-sm">${when(r.enviado_em)}</td>
+      <td style="white-space:nowrap;text-align:right"><button class="btn ghost sm" data-open="${i}">Ver</button> <button class="btn ghost sm" data-print="${i}">🖨️</button></td></tr>
+    <tr class="hidden" id="det-${i}"><td colspan="5"><div class="detail">${detailHTML(r)}</div></td></tr>`).join("")
+    : `<tr><td colspan="5" class="empty">Nenhuma resposta ainda.</td></tr>`;
+  $("rows").querySelectorAll("[data-open]").forEach(b => b.onclick = () => {
+    const d = $("det-" + b.dataset.open); d.classList.toggle("hidden"); b.textContent = d.classList.contains("hidden") ? "Ver" : "Fechar";
+  });
+  $("rows").querySelectorAll("[data-print]").forEach(b => b.onclick = () => printSheets([sorted[+b.dataset.print]]));
+  $("btn-print-all").onclick = () => printSheets(sorted.filter(r => !isTest(r.email)).length ? sorted.filter(r => !isTest(r.email)) : sorted);
+}
+
+function colorFor(v){ return v == null ? "var(--track)" : v >= 3.5 ? "var(--green)" : v >= 2.75 ? "var(--blue)" : v >= 2 ? "var(--orange)" : "var(--red)"; }
+function titleCase(s){ return String(s || "").toLowerCase().replace(/(^|\s)(\p{L})/gu, (m, a, b) => a + b.toUpperCase()).replace(/\b(Da|De|Do|Dos|Das)\b/g, w => w.toLowerCase()); }
+
+function answersTable(r){
+  let k = 0;
+  return SECTIONS.map(([sec, qs]) => `<h4>${esc(sec)}</h4><table>${qs.map(q => { const i = k++;
+    return `<tr><td>${i + 1}.</td><td>${esc(q)}</td><td>${optLabel(r.respostas[i])} (${r.respostas[i] ?? "—"})</td></tr>`; }).join("")}</table>`).join("");
+}
+function detailHTML(r){
+  const c = commitsOf(r);
+  return `<h4 style="margin-top:0">Compromisso para o próximo semestre</h4>
+    ${c.length ? `<ul style="margin:0;padding-left:20px">${c.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : '<p class="empty" style="margin:0">—</p>'}
+    ${answersTable(r)}`;
+}
+
+// Impressão: uma folha A4 por pessoa
+function printSheets(list){
+  $("sheets").innerHTML = list.map(r => {
+    const t = TEACHERS.find(t => t.email === r.email) || {};
+    const c = commitsOf(r);
+    return `<section class="sheet">
+      <h2>Estojo de Talentos — Autoavaliação</h2>
+      <p class="meta">Assistente: <b>${esc(r.nome)}</b> · ${esc(r.email)} · Respondido em ${when(r.enviado_em)}</p>
+      <div class="box"><b>PONTUAÇÃO:</b><span>${r.total} pts · Material: <b>${esc(r.material)}</b></span>
+        <b>DATA:</b><span>${esc(t.date || "—")}</span><b>HORÁRIO:</b><span>${esc(t.time || "—")}</span><b>LOCAL:</b><span>${esc(LOCAL)}</span></div>
+      <h4>Compromisso para o próximo semestre</h4>
+      <ul>${c.map(x => `<li>${esc(x)}</li>`).join("") || "<li>—</li>"}</ul>
+      ${answersTable(r)}
+      <table><tr><td></td><td><b>Total</b></td><td><b>${r.total} pts</b></td></tr></table>
+    </section>`;
+  }).join("");
+  window.print();
+}
+
+// CSV (separador ";" e BOM para abrir certo no Excel em português)
+$("btn-csv").onclick = () => {
+  const head = ["nome", "email", "teste", "enviado_em", "total", "material", ...QUESTIONS.map((_, i) => `q${i + 1}`), "compromisso", "compromisso_outro"];
+  const cell = v => { const s = String(v ?? ""); return /[;"\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const lines = [head, ...rows.map(r => [r.nome, r.email, isTest(r.email) ? "sim" : "não", when(r.enviado_em), r.total, r.material,
+    ...QUESTIONS.map((_, i) => r.respostas[i]), (r.compromisso || []).join(" | "), r.compromisso_outro || ""])].map(l => l.map(cell).join(";"));
+  const blob = new Blob(["﻿" + lines.join("\r\n")], {type:"text/csv;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = `feedback-assistentes-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+</script>
+</body>
+</html>
