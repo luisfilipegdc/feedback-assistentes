@@ -11,8 +11,8 @@ const TEST_EMAIL = "teste@maristabrasil.org";
 // Lista de assistentes: nome, e-mail institucional, data e horário do feedback.
 const TEACHERS = [
   ["TESTE","teste@maristabrasil.org","data de teste","horário de teste"],
-  ["RENATA DINIZ","renata.ramos@maristabrasil.org","23 de novembro, 2ª feira","9h"],
-  ["NATÁLIA DE SOUSA","natalia.nascimento@maristabrasil.org","23 de novembro, 2ª feira","10h30"],
+  ["RENATA DINIZ","renata.ramos@maristabrasil.org","9 de dezembro, 4ª feira","9h"],
+  ["NATÁLIA DE SOUSA","natalia.nascimento@maristabrasil.org","9 de dezembro, 4ª feira","10h30"],
 ].map(([name,email,date,time]) => ({name,email,date,time}));
 
 // Afirmações agrupadas por eixo (a numeração é contínua: 1 a 18).
