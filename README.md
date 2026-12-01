@@ -27,4 +27,4 @@ O e-mail `teste@maristabrasil.org` aparece com o selo "teste" e não entra nas c
 
 **Como funciona:** ao terminar, o `index.html` envia o resultado com `feedback_assistentes_enviar` (se falhar, tenta de novo, quando a conexão voltar e no próximo login). O painel chama `feedback_assistentes_painel(p_senha)`. A tabela `feedback_assistentes_respostas` tem RLS ligada e não pode ser lida diretamente; só as duas funções ficam expostas. Os dados compartilhados (assistentes, perguntas, faixas e a função `rpc()`) ficam em `dados.js`.
 
-**Instalação:** rode `supabase/feedback_assistentes.sql` no SQL Editor do Supabase, trocando `__SENHA_DO_PAINEL__` pela senha (ela fica só no banco), e cole a chave publicável do projeto em `SUPABASE_KEY`, no `dados.js`. Para trocar a senha depois, rode de novo só a função `feedback_assistentes_painel`.
+**Instalação:** rode `supabase/feedback_assistentes.sql` no SQL Editor do Supabase, trocando `__SENHA_DO_PAINEL__` pela senha (ela fica só no banco), (a chave publicável do projeto já está em `SUPABASE_KEY`, no `dados.js`). Para trocar a senha depois, rode de novo só a função `feedback_assistentes_painel`.

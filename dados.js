@@ -3,7 +3,7 @@
 // Supabase (mesmo projeto do feedback-integral). A chave publicável pode ficar no código:
 // a tabela não é legível pela internet, só as funções feedback_assistentes_* são expostas.
 const SUPABASE_URL = "https://frsidsdrexolvcfxzroe.supabase.co";
-const SUPABASE_KEY = ""; // TODO: colar aqui a chave publicável (sb_publishable_…) do projeto
+const SUPABASE_KEY = "sb_publishable_xgr6ki59dLrTcdjDlmEtZA_LAF6m1BC";
 
 // E-mail de teste: aparece com o selo "teste" no painel e não entra nas contagens.
 const TEST_EMAIL = "teste@maristabrasil.org";
